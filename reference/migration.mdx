@@ -1,0 +1,169 @@
+---
+title: "Tailwind v3 vs v4 usage differences in @toolwind/anchors"
+description: "Key differences between Tailwind v3 and v4 usage of @toolwind/anchors, including import method, syntax changes, and breaking behavior to watch for."
+---
+
+This page covers what changes when moving between Tailwind CSS versions with `@toolwind/anchors`, as well as any breaking changes introduced in the plugin itself. The plugin supports Tailwind v3 and v4 simultaneously — but the two versions have meaningful syntax differences that affect how some utility classes behave.
+
+<Note>
+  `@toolwind/anchors` declares a peer dependency of `tailwindcss >= 3.0.0 || >= 4.0.0`. You do not need separate installs for different Tailwind versions — the same package adapts its behavior at runtime based on which version of Tailwind is running.
+</Note>
+
+## Differences between Tailwind v3 and v4
+
+### 1. Import method
+
+How you register the plugin differs between versions.
+
+<Tabs>
+  <Tab title="Tailwind v4">
+    In v4, plugins are registered via a CSS `@import` statement in your main stylesheet.
+
+    ```css
+    /* style.css */
+    @import "@toolwind/anchors";
+    ```
+  </Tab>
+  <Tab title="Tailwind v3">
+    In v3, plugins are registered in `tailwind.config.js` using the `plugins` array.
+
+    ```js
+    // tailwind.config.js
+    import anchors from "@toolwind/anchors";
+
+    export default {
+      plugins: [anchors],
+    };
+    ```
+  </Tab>
+</Tabs>
+
+### 2. Variable shorthand syntax
+
+Both versions support a shorthand for referencing CSS custom properties as anchor names, but the delimiter character differs.
+
+<Tabs>
+  <Tab title="Tailwind v4">
+    In v4, use parentheses for the variable shorthand: `anchor/(--x)`
+
+    ```html
+    <!-- These two are equivalent in v4 — both produce anchor-name: var(--x) -->
+    <div class="anchor/(--x)"></div>
+    <div class="anchor/[var(--x)]"></div>
+    ```
+
+    ```css
+    /* output */
+    .anchor\/\(--x\) {
+      anchor-name: var(--x);
+    }
+    ```
+  </Tab>
+  <Tab title="Tailwind v3">
+    In v3, use square brackets for the variable shorthand: `anchor/[--x]`
+
+    ```html
+    <!-- These two are equivalent in v3 — both produce anchor-name: var(--x) -->
+    <div class="anchor/[--x]"></div>
+    <div class="anchor/[var(--x)]"></div>
+    ```
+
+    ```css
+    /* output */
+    .anchor\/\[--x\] {
+      anchor-name: var(--x);
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### 3. Arbitrary bracket syntax — a common gotcha
+
+<Warning>
+  The meaning of `anchor/[--my-anchor]` **changed between Tailwind v3 and v4**. In v3 it produces `anchor-name: var(--my-anchor)`. In v4 it produces `anchor-name: --my-anchor` (the dashed ident itself). This is the most common source of confusion when migrating between versions.
+</Warning>
+
+In Tailwind v3, square brackets were used for both arbitrary values and variable shorthand. A value like `[--my-anchor]` was interpreted as variable shorthand — it expanded to `var(--my-anchor)`.
+
+In Tailwind v4, parentheses handle variable shorthand exclusively, so `[--my-anchor]` is treated as an arbitrary value and the dashed ident is used directly, without wrapping in `var()`.
+
+<Tabs>
+  <Tab title="Tailwind v4">
+    ```html
+    <!-- v4: [--my-anchor] passes the dashed ident directly -->
+    <div class="anchor/[--my-anchor]"></div>
+    ```
+
+    ```css
+    /* output in v4 */
+    .anchor\/\[--my-anchor\] {
+      anchor-name: --my-anchor;
+    }
+    ```
+
+    To reference the variable's value in v4, use parentheses:
+
+    ```html
+    <div class="anchor/(--my-anchor)"></div>
+    ```
+
+    ```css
+    /* output in v4 */
+    .anchor\/\(--my-anchor\) {
+      anchor-name: var(--my-anchor);
+    }
+    ```
+  </Tab>
+  <Tab title="Tailwind v3">
+    ```html
+    <!-- v3: [--my-anchor] is treated as variable shorthand -->
+    <div class="anchor/[--my-anchor]"></div>
+    ```
+
+    ```css
+    /* output in v3 */
+    .anchor\/\[--my-anchor\] {
+      anchor-name: var(--my-anchor);
+    }
+    ```
+
+    To pass a dashed ident directly in v3 (without `var()`), use the dashed ident syntax:
+
+    ```html
+    <div class="anchor/--my-anchor"></div>
+    ```
+
+    ```css
+    /* output in v3 */
+    .anchor\/--my-anchor {
+      anchor-name: --my-anchor;
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Equivalent expressions cheat sheet
+
+| Intent | Tailwind v4 | Tailwind v3 |
+|---|---|---|
+| Plain ident (auto-prefixed) | `anchor/my-name` | `anchor/my-name` |
+| Dashed ident directly | `anchor/--my-name` | `anchor/--my-name` |
+| Dashed ident via arbitrary | `anchor/[--my-name]` | _(not the same — see above)_ |
+| Reference CSS variable | `anchor/(--x)` | `anchor/[--x]` |
+| Full var() arbitrary | `anchor/[var(--x)]` | `anchor/[var(--x)]` |
+
+## Changes in `@toolwind/anchors` itself
+
+The current release is **v1.0.10**. The plugin's public API has been stable since initial release. No utility names have been renamed or removed across patch versions. The most significant internal change was adding first-class detection of the Tailwind version at runtime (v3 vs. v4) to handle the syntax differences described above.
+
+If you are upgrading from a pre-1.0 version, review the README for any notes specific to that transition, as early pre-release builds may have used different class name patterns.
+
+<Tip>
+  If you accidentally use the v4-only parenthesis shorthand syntax (e.g. `anchor/(--x)`) in a Tailwind v3 project, the plugin throws an error at build time with a message explaining the issue and pointing you to the correct v3 equivalent (`anchor/[--x]`).
+</Tip>
+
+## Further reading
+
+- [Installation](/installation) — step-by-step setup for both Tailwind versions
+- [Anchor Name](/utilities/anchor-name) — full naming syntax reference including variable shorthand
+- [Utility Index](/reference/utility-index) — complete class listing

@@ -1,0 +1,153 @@
+---
+title: "Automatic fallback positioning with position-try utilities"
+description: "Use try-* and try-order-* utilities to define fallback positions so anchored elements stay visible when their default placement overflows."
+---
+
+When an anchored element's default position would push it outside the viewport or its containing block, the browser can automatically try alternative placements using `position-try-fallbacks`. The `try-*` utilities set the list of fallbacks to attempt, and `try-order-*` controls the order in which they are evaluated. Together they let you build tooltips, dropdowns, and context menus that intelligently reposition themselves without any JavaScript.
+
+## Controlling fallback order with `try-order-*`
+
+Before the browser tests each fallback, you can influence which fallback wins by setting an ordering strategy.
+
+### `try-order-normal`
+
+Try each fallback in the order it appears in the `position-try-fallbacks` list. This is the default.
+
+```html
+<div class="anchored/my-btn anchored-bottom try-flip-y try-order-normal">Tooltip</div>
+```
+
+```css
+/* generated */
+position-try-order: normal;
+```
+
+### `try-order-w`
+
+Among all valid fallback positions (those that fit without overflow), prefer the one that gives the anchored element the most available width.
+
+```html
+<div class="anchored/my-btn anchored-bottom try-flip-all try-order-w">Dropdown</div>
+```
+
+```css
+/* generated */
+position-try-order: most-width;
+```
+
+### `try-order-h`
+
+Prefer the fallback that gives the anchored element the most available height.
+
+```html
+<div class="anchored/my-btn anchored-bottom try-flip-all try-order-h">Menu</div>
+```
+
+```css
+/* generated */
+position-try-order: most-height;
+```
+
+<Tip>
+  Combine `try-order-w` or `try-order-h` with multiple `try-*` fallbacks to build menus that automatically expand toward the side with the most available space, rather than simply flipping to the opposite side.
+</Tip>
+
+## Setting fallbacks with `try-*`
+
+### `try-none`
+
+Remove all fallbacks. The anchored element stays at its default position even if it overflows.
+
+```html
+<div class="anchored/my-btn anchored-bottom try-none">Tooltip</div>
+```
+
+```css
+/* generated */
+position-try-fallbacks: none;
+```
+
+### Flip utilities
+
+The flip utilities generate the standard CSS keyword fallbacks for common mirroring patterns.
+
+| Utility | CSS value | Effect |
+| ------- | --------- | ------ |
+| `try-flip-x` | `flip-inline` | Mirror horizontally |
+| `try-flip-y` | `flip-block` | Mirror vertically |
+| `try-flip-s` | `flip-start` | Mirror along writing-mode start axis |
+| `try-flip-all` | `flip-block, flip-inline, flip-block flip-inline` | Try vertical, horizontal, and diagonal flips |
+
+```html
+<div class="anchored/my-btn anchored-bottom try-flip-y">Tooltip</div>
+```
+
+```css
+/* generated */
+position-try-fallbacks: flip-block;
+```
+
+### Position area fallbacks
+
+Any `position-area` value can be used as a fallback directly. The utility names match the `anchored-*` positioning utilities. Each `try-*` class sets `position-try-fallbacks` to that single value:
+
+```html
+<!-- try above the anchor as a fallback -->
+<div class="anchored/my-btn anchored-bottom try-top">Tooltip</div>
+```
+
+```css
+/* generated */
+position-try-fallbacks: top;
+```
+
+To specify **multiple fallback values** in a single `position-try-fallbacks` declaration, use the arbitrary value syntax with a comma-separated list:
+
+```html
+<div class="anchored/my-btn anchored-bottom try-[top,_bottom-left]">Tooltip</div>
+```
+
+```css
+/* generated */
+position-try-fallbacks: top, bottom-left;
+```
+
+### Arbitrary values
+
+For custom fallback lists or values not covered by the preset utilities:
+
+```html
+<div class="anchored/my-btn anchored-bottom try-[top,_left]">Tooltip</div>
+```
+
+```css
+/* generated */
+position-try-fallbacks: top, left;
+```
+
+## Example: tooltip with automatic repositioning
+
+The following tooltip starts below its trigger but flips above it when there is not enough space below, and also tries diagonal positions as a last resort.
+
+```html
+<button class="anchor/tooltip-trigger">
+  Hover me
+</button>
+
+<div class="anchored-bottom-center/tooltip-trigger try-flip-all try-order-h w-max px-3 py-1.5 rounded bg-gray-900 text-white text-sm">
+  This tooltip repositions automatically
+</div>
+```
+
+When the button is near the bottom of the viewport, the browser tries `flip-block` (above the button), then `flip-inline` (mirrored horizontally), then both — and picks whichever gives the most height.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Position visibility" icon="eye" href="/advanced/position-visibility">
+    Hide the anchored element when no fallback fits the viewport.
+  </Card>
+  <Card title="position-area utilities" icon="map-pin" href="/utilities/position-area">
+    The full list of position-area values available as fallback targets.
+  </Card>
+</CardGroup>

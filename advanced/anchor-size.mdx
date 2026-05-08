@@ -1,0 +1,137 @@
+---
+title: "Size elements relative to anchors with anchor-size()"
+description: "Use w-anchor, h-anchor, and related utilities to set an element's dimensions relative to an anchor's width, height, or block and inline sizes."
+---
+
+The `anchor-size()` CSS function lets you size an element based on the dimensions of its anchor. This plugin exposes it through a family of utilities that follow the pattern `{size-property}-anchor{-anchor-size?}/{name?}`. They are useful whenever you want a tooltip, popover, or other floating element to match or proportion itself against the element it is anchored to — without hardcoding sizes or writing custom CSS.
+
+## Covered size properties
+
+The utility prefix maps to a CSS sizing property:
+
+| Prefix | CSS property |
+| ------ | ------------ |
+| `w-anchor` | `width` |
+| `h-anchor` | `height` |
+| `min-w-anchor` | `min-width` |
+| `min-h-anchor` | `min-height` |
+| `max-w-anchor` | `max-width` |
+| `max-h-anchor` | `max-height` |
+
+## Anchor size values
+
+An optional suffix after `-anchor` specifies which dimension of the anchor to read. When the suffix is omitted, the function uses the same dimension as the property being set (for example, `w-anchor` reads the anchor's width):
+
+| Utility suffix | anchor-size() argument | Reads |
+| -------------- | ---------------------- | ----- |
+| _(none)_ | _(empty / implicit)_ | same dimension as the property |
+| `-width` | `width` | anchor's inline width |
+| `-height` | `height` | anchor's block height |
+| `-block` | `block` | anchor's block size |
+| `-inline` | `inline` | anchor's inline size |
+| `-self-block` | `self-block` | anchored element's own block size |
+| `-self-inline` | `self-inline` | anchored element's own inline size |
+
+<Note>
+  When you omit the anchor size suffix, the browser uses the dimension that matches the CSS property. `w-anchor` is equivalent to `width: anchor-size(width)` and `h-anchor` is equivalent to `height: anchor-size(height)`. This is the shortest way to match an element's size to its anchor.
+</Note>
+
+## Basic usage
+
+Match the floating element's width to the anchor's width:
+
+```html
+<div class="anchor/my-btn">Button</div>
+<div class="anchored/my-btn anchored-bottom w-anchor">Dropdown</div>
+```
+
+```css
+/* generated */
+width: anchor-size(width);
+```
+
+Match the floating element's height to the anchor's height:
+
+```html
+<div class="anchored/my-btn h-anchor">...</div>
+```
+
+```css
+/* generated */
+height: anchor-size(height);
+```
+
+## Cross-dimension sizing
+
+You can read a different anchor dimension than the one you are setting. This is useful for creating square elements that match the anchor's height, or for other proportional relationships:
+
+```html
+<!-- Set the width to the anchor's height -->
+<div class="anchored/my-btn w-anchor-height">...</div>
+```
+
+```css
+/* generated */
+width: anchor-size(height);
+```
+
+## Named anchor modifier
+
+Like the `anchor()` utilities, you can target a specific anchor by adding a `/name` modifier instead of relying on the implicit `position-anchor`.
+
+**Non-dashed ident** — prefixed with `--tw-anchor_`:
+
+```html
+<div class="w-anchor/my-btn">...</div>
+```
+
+```css
+/* generated */
+width: anchor-size(--tw-anchor_my-btn width);
+```
+
+**Dashed ident** — passed through as-is:
+
+```html
+<div class="w-anchor/--my-btn">...</div>
+```
+
+```css
+/* generated */
+width: anchor-size(--my-btn width);
+```
+
+## Offsets and negative values
+
+Append any Tailwind spacing value to compute a size with a `calc()` offset. Negative values are supported:
+
+```html
+<!-- 4 spacing units wider than the anchor -->
+<div class="anchored/my-btn w-anchor-4">...</div>
+```
+
+```css
+/* generated */
+width: calc(anchor-size(width) + 1rem);
+```
+
+```html
+<!-- 4 spacing units narrower than the anchor -->
+<div class="anchored/my-btn -w-anchor-4">...</div>
+```
+
+```css
+/* generated */
+width: calc(anchor-size(width) + -1rem);
+```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="anchor() functions" icon="function" href="/advanced/anchor-functions">
+    Explicit edge-to-edge positional placement with anchor().
+  </Card>
+  <Card title="Utility index" icon="list" href="/reference/utility-index">
+    Full list of every utility provided by this plugin.
+  </Card>
+</CardGroup>

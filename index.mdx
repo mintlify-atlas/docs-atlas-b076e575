@@ -1,133 +1,85 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Anchors for Tailwind CSS: Declarative anchor positioning"
+description: "Bring declarative CSS Anchor Positioning to Tailwind CSS. Define anchors and position elements relative to them using intuitive utility classes."
 ---
 
-## Setting up
+**Anchors for Tailwind CSS** is a plugin that adds full support for the [CSS Anchor Positioning API](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning) to your Tailwind workflow. Rather than writing raw CSS, you can define anchors and position elements relative to them entirely through utility classes — with support for Tailwind v3 and v4.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install the plugin and configure it for Tailwind v3 or v4 in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Build your first anchored UI element with a working code example.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Core Utilities" icon="wrench" href="/utilities/anchor-name">
+    Learn the `anchor`, `anchored`, and `position-area` utility families.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Utility Index" icon="list" href="/reference/utility-index">
+    Browse every utility class provided by this plugin at a glance.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is CSS Anchor Positioning?
 
-Everything you need to create world-class documentation.
+CSS Anchor Positioning is a native browser API that lets you position elements relative to other elements — called anchors — without JavaScript. It replaces complex positioning hacks with a clean, declarative model.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+This plugin exposes the full API as Tailwind utilities:
 
-## Make your content agent ready
+- **`anchor/{name}`** — mark an element as a named anchor
+- **`anchored/{name}`** — attach a floating element to an anchor
+- **`anchored-{position}`** — set the position area relative to the anchor
+- **`top-anchor-bottom`**, **`w-anchor`** — use `anchor()` and `anchor-size()` functions
+- **`try-flip-all`**, **`anchored-visible-anchor`** — fallback and visibility control
 
-Make your docs work for humans and AI agents alike.
+<CardGroup cols={2}>
+  <Card title="anchor() Functions" icon="function" href="/advanced/anchor-functions">
+    Explicit directional positioning using the `anchor()` CSS function.
+  </Card>
+  <Card title="anchor-size() Sizing" icon="ruler" href="/advanced/anchor-size">
+    Size elements relative to their anchors with `anchor-size()`.
+  </Card>
+  <Card title="Position Visibility" icon="eye" href="/advanced/position-visibility">
+    Control when anchored elements are shown with `position-visibility`.
+  </Card>
+  <Card title="View Transitions" icon="wand-magic-sparkles" href="/advanced/view-transitions">
+    Animate position changes with the built-in View Transitions integration.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Install the package">
+    Add `@toolwind/anchors` to your project with your preferred package manager.
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    ```bash
+    npm install -D @toolwind/anchors
+    ```
+  </Step>
+  <Step title="Register the plugin">
+    Import the plugin in your Tailwind CSS config (v4) or `tailwind.config.js` (v3).
+
+    ```css Tailwind v4
+    @import "@toolwind/anchors";
+    ```
+  </Step>
+  <Step title="Define an anchor">
+    Add the `anchor/{name}` class to the element you want to anchor from.
+
+    ```html
+    <button class="anchor/my-btn">Open</button>
+    ```
+  </Step>
+  <Step title="Position relative to it">
+    Use `anchored-{position}/{name}` on the floating element.
+
+    ```html
+    <div class="anchored-bottom-center/my-btn">Tooltip</div>
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Head over to [Quickstart](/quickstart) for a complete working example, including a tooltip built entirely with utility classes.
+</Tip>

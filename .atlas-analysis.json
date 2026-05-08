@@ -1,0 +1,77 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Anchors for Tailwind CSS",
+  "projectDescription": "A Tailwind CSS plugin that brings declarative support for the CSS Anchor Positioning API, enabling flexible utility-based positioning of elements relative to custom anchors.",
+  "theme": "luma",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Utilities",
+            "pages": [
+              "utilities/anchor-name",
+              "utilities/anchored",
+              "utilities/position-area"
+            ]
+          },
+          {
+            "group": "Advanced Features",
+            "pages": [
+              "advanced/anchor-functions",
+              "advanced/anchor-size",
+              "advanced/position-visibility",
+              "advanced/position-try",
+              "advanced/view-transitions"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/utility-index",
+              "reference/browser-support",
+              "reference/migration"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Declarative anchor-name and position-anchor utilities with automatic dashed-ident normalization",
+    "Full position-area support with shorthand and longhand utility classes",
+    "anchor() function utilities for explicit directional positioning with offset support",
+    "anchor-size() utilities for sizing elements relative to their anchors",
+    "position-visibility, position-try-order, and position-try-fallbacks utilities",
+    "Built-in View Transitions API integration for animating anchored elements",
+    "Compatible with both Tailwind CSS v3 and v4",
+    "JIT-compatible with no runtime required",
+    "Popover reset styles included for UA style normalization"
+  ],
+  "publicApiSurface": [
+    "anchor/{name} — sets anchor-name",
+    "anchor-scope/{name} — sets anchor-scope",
+    "anchored/{name} — sets position-anchor (with absolute positioning and view-transition-name)",
+    "anchored-{position} — sets position-area",
+    "anchored-{position}/{name} — shorthand for anchor + position-area",
+    "{top|right|bottom|left|inset}-anchor-{side} — sets directional positioning using anchor()",
+    "{top|right|bottom|left|inset}-anchor-{side}-{offset} — directional positioning with offset via calc()",
+    "{w|h|min-w|min-h|max-w|max-h}-anchor{-size?}/{name?} — sizing using anchor-size()",
+    "{justify-self|self|justify-items|items|place-items|place-self}-anchor — sets anchor-center alignment",
+    "anchored-visible-{always|anchor|no-overflow} — sets position-visibility",
+    "try-order-{normal|w|h} — sets position-try-order",
+    "try-{none|flip-all|flip-x|flip-y|flip-s|position-area} — sets position-try-fallbacks"
+  ]
+}

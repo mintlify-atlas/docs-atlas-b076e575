@@ -1,0 +1,154 @@
+---
+title: "anchor/{name} and anchor-scope/{name} utility reference"
+description: "Define named CSS anchor points with anchor/{name} and anchor-scope/{name}, with automatic dashed-ident conversion and full v3/v4 variable syntax support."
+---
+
+The `anchor/{name}` utility sets the `anchor-name` CSS property on an element, registering it as a named anchor that other elements can position themselves relative to. Because `anchor-name` requires a [dashed ident](https://developer.mozilla.org/en-US/docs/Web/CSS/dashed-ident) (a custom property–style name beginning with `--`), the plugin automatically converts plain names into dashed idents so you don't have to type the `--` prefix yourself.
+
+## Naming variants
+
+There are four ways to pass a name to `anchor/{name}`. Each produces different CSS depending on whether you supply a plain name, an explicit dashed ident, an arbitrary value, or a CSS variable reference.
+
+### 1. Non-dashed ident
+
+Pass a plain name and the plugin prefixes it with `--tw-anchor_` to satisfy the dashed-ident requirement.
+
+```html
+<div class="anchor/my-anchor"></div>
+```
+
+```css
+.anchor\/my-anchor {
+  anchor-name: --tw-anchor_my-anchor;
+}
+```
+
+Use this form when you define both the anchor and its consumers in HTML classes — the plugin keeps the name consistent everywhere you use `my-anchor` as the modifier.
+
+### 2. Dashed ident
+
+Prefix the name with `--` to pass a dashed ident directly. The plugin uses it as-is, which is useful when you need to share the anchor name with hand-written CSS or another plugin.
+
+```html
+<div class="anchor/--my-anchor"></div>
+```
+
+```css
+.anchor\/--my-anchor {
+  anchor-name: --my-anchor;
+}
+```
+
+### 3. Arbitrary value
+
+Square-bracket arbitrary syntax lets you pass any value that is already a valid dashed ident.
+
+```html
+<div class="anchor/[--my-anchor]"></div>
+```
+
+<Tabs>
+  <Tab title="Tailwind CSS v4">
+    In v4, `anchor/[--my-anchor]` passes the dashed ident **directly** — identical to the dashed-ident variant above.
+
+    ```css
+    .anchor\/\[--my-anchor\] {
+      anchor-name: --my-anchor;
+    }
+    ```
+
+    <Warning>
+      In Tailwind CSS v4, `anchor/[--my-anchor]` and `anchor/--my-anchor` are equivalent and both produce `anchor-name: --my-anchor`. Use `anchor/--my-anchor` (without brackets) for the simpler syntax.
+    </Warning>
+  </Tab>
+  <Tab title="Tailwind CSS v3">
+    In v3 (≥ 3.3), `[--my-anchor]` is treated as **variable shorthand syntax**, so the plugin wraps the value in `var()` instead of passing the ident directly.
+
+    ```css
+    .anchor\/\[--my-anchor\] {
+      anchor-name: var(--my-anchor);
+    }
+    ```
+
+    <Warning>
+      In Tailwind CSS v3, `anchor/[--my-anchor]` produces `anchor-name: var(--my-anchor)`, not `anchor-name: --my-anchor`. To pass the dashed ident directly in v3, use `anchor/--my-anchor` (the dashed-ident variant without brackets).
+    </Warning>
+  </Tab>
+</Tabs>
+
+### 4. Variable shorthand syntax
+
+Use this when the anchor name is stored in a CSS custom property and you want to reference it dynamically.
+
+<Tabs>
+  <Tab title="Tailwind CSS v4">
+    In v4, wrap the variable name in parentheses to produce a `var()` reference:
+
+    ```html
+    <div class="[--x:--my-anchor]">
+      <div class="anchor/(--x)"></div>
+    </div>
+    ```
+
+    ```css
+    .anchor\/\(--x\) {
+      anchor-name: var(--x);
+    }
+    ```
+
+    `anchor/(--x)` and `anchor/[var(--x)]` are equivalent in v4 — both produce `anchor-name: var(--x)`.
+  </Tab>
+  <Tab title="Tailwind CSS v3">
+    In v3 (≥ 3.3), use square-bracket syntax with a `--`-prefixed name to produce a `var()` reference:
+
+    ```html
+    <div class="[--x:--my-anchor]">
+      <div class="anchor/[--x]"></div>
+    </div>
+    ```
+
+    ```css
+    .anchor\/\[--x\] {
+      anchor-name: var(--x);
+    }
+    ```
+
+    `anchor/[--x]` and `anchor/[var(--x)]` are equivalent in v3 — both produce `anchor-name: var(--x)`.
+
+    <Warning>
+      The parentheses-based variable shorthand (`anchor/(--x)`) is only available in Tailwind CSS v4. Using it in v3 will throw an error. In v3 (≥ 3.3), use `anchor/[--x]` instead.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## anchor-scope/{name}
+
+The `anchor-scope/{name}` utility follows the exact same naming rules as `anchor/{name}`, but sets the `anchor-scope` CSS property instead of `anchor-name`. Use it to limit anchor name lookup to a subtree, preventing name collisions in repeated components.
+
+```html
+<div class="anchor/card anchor-scope/card">
+  <!-- anchors named "card" inside this subtree won't leak out -->
+</div>
+```
+
+```css
+.anchor\/card {
+  anchor-name: --tw-anchor_card;
+}
+.anchor-scope\/card {
+  anchor-scope: --tw-anchor_card;
+}
+```
+
+All four naming variants (non-dashed ident, dashed ident, arbitrary value, variable shorthand) work identically for `anchor-scope/{name}`.
+
+## Summary
+
+| Syntax | v4 output | v3 output |
+|---|---|---|
+| `anchor/my-anchor` | `anchor-name: --tw-anchor_my-anchor` | `anchor-name: --tw-anchor_my-anchor` |
+| `anchor/--my-anchor` | `anchor-name: --my-anchor` | `anchor-name: --my-anchor` |
+| `anchor/[--my-anchor]` | `anchor-name: --my-anchor` | `anchor-name: var(--my-anchor)` |
+| `anchor/(--x)` | `anchor-name: var(--x)` | error |
+| `anchor/[var(--x)]` | `anchor-name: var(--x)` | `anchor-name: var(--x)` |
+| `anchor/[--x]` | `anchor-name: --x` | `anchor-name: var(--x)` |

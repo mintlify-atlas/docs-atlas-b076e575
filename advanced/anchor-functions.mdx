@@ -1,0 +1,130 @@
+---
+title: "Explicit edge positioning with the anchor() function"
+description: "Use {property}-anchor-{side} utilities to position anchored elements with the anchor() CSS function, including offset and named anchor support."
+---
+
+The `{property}-anchor-{side}` utilities let you position an anchored element by computing its `top`, `right`, `bottom`, `left`, or `inset` value from a specific edge of its anchor. Unlike `position-area`, which places an element in a grid-like region relative to the anchor, these utilities use the `anchor()` CSS function to pin one edge of the floating element to a precise edge of the anchor. Use them when you need sub-pixel control, offset spacing, or when the declarative region model of `position-area` is not expressive enough.
+
+## Directional properties
+
+The utility prefix corresponds directly to the CSS property being set:
+
+| Prefix | CSS property |
+| ------ | ------------ |
+| `top-anchor-{side}` | `top` |
+| `right-anchor-{side}` | `right` |
+| `bottom-anchor-{side}` | `bottom` |
+| `left-anchor-{side}` | `left` |
+| `inset-anchor-{side}` | `inset` |
+
+## Anchor sides
+
+The `{side}` segment maps to a named anchor side passed directly into the `anchor()` function:
+
+| Utility suffix | anchor() side |
+| -------------- | ------------- |
+| `-top` | `top` |
+| `-right` | `right` |
+| `-bottom` | `bottom` |
+| `-left` | `left` |
+| `-start` | `start` |
+| `-end` | `end` |
+| `-self-start` | `self-start` |
+| `-self-end` | `self-end` |
+| `-center` | `center` |
+
+## Basic usage
+
+Use `top-anchor-bottom` to align the top edge of the floating element with the bottom edge of its anchor:
+
+```html
+<div class="anchor/my-btn">Button</div>
+<div class="anchored/my-btn top-anchor-bottom left-anchor-left">Tooltip</div>
+```
+
+```css
+/* generated */
+top: anchor(bottom);
+```
+
+## Offsets using the Tailwind spacing scale
+
+Append any Tailwind spacing value to add a `calc()` offset. For example, `-4` corresponds to `1rem` in the default spacing scale:
+
+```html
+<div class="anchored/my-btn top-anchor-bottom-4 left-anchor-left">Tooltip</div>
+```
+
+```css
+/* generated */
+top: calc(anchor(bottom) + 1rem);
+```
+
+Negative offsets are also supported. Prefix the entire utility with `-`:
+
+```html
+<div class="anchored/my-btn -top-anchor-bottom-4 left-anchor-left">Tooltip</div>
+```
+
+```css
+/* generated */
+top: calc(anchor(bottom) + -1rem);
+```
+
+## Named anchor modifier
+
+By default the `anchor()` function relies on the element's implicit `position-anchor`. Add a `/name` modifier to target a specific named anchor instead.
+
+**Non-dashed ident** — the plugin prefixes the name with `--tw-anchor_`:
+
+```html
+<div class="top-anchor-bottom/my-btn">...</div>
+```
+
+```css
+/* generated */
+top: anchor(--tw-anchor_my-btn bottom);
+```
+
+**Dashed ident** — the name is passed through unchanged:
+
+```html
+<div class="top-anchor-bottom/--my-btn">...</div>
+```
+
+```css
+/* generated */
+top: anchor(--my-btn bottom);
+```
+
+## Alignment utilities
+
+In addition to the directional utilities above, the plugin provides `anchor-center` alignment helpers. These set the corresponding CSS alignment property to `anchor-center`, which centers the floating element over the anchor along that axis:
+
+| Utility | CSS property | Value |
+| ------- | ------------ | ----- |
+| `justify-self-anchor` | `justify-self` | `anchor-center` |
+| `self-anchor` | `align-self` | `anchor-center` |
+| `items-anchor` | `align-items` | `anchor-center` |
+| `justify-items-anchor` | `justify-items` | `anchor-center` |
+| `place-self-anchor` | `place-self` | `anchor-center` |
+| `place-items-anchor` | `place-items` | `anchor-center` |
+
+```html
+<div class="anchored/my-btn top-anchor-bottom justify-self-anchor">Centered tooltip</div>
+```
+
+<Tip>
+  Prefer `position-area` (via `anchored-{position}`) when you want to place an element in a named region such as `top center` or `bottom-right`. Use the explicit `anchor()` utilities when you need to snap a specific edge to a specific anchor side, combine multiple edge constraints, or add pixel-level offsets via the spacing scale.
+</Tip>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="anchored and position-area" icon="map-pin" href="/utilities/position-area">
+    The declarative region-based positioning model.
+  </Card>
+  <Card title="anchor-size() sizing" icon="ruler" href="/advanced/anchor-size">
+    Size an element relative to its anchor's dimensions.
+  </Card>
+</CardGroup>

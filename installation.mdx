@@ -1,0 +1,103 @@
+---
+title: "Install and configure @toolwind/anchors with Tailwind CSS"
+description: "Add @toolwind/anchors to your project and register it with Tailwind CSS v3 or v4 to start using all anchor positioning utility classes."
+---
+
+This page walks you through installing `@toolwind/anchors` and registering it with your Tailwind CSS setup. The package supports both the CSS-first config introduced in Tailwind v4 and the JS config used in Tailwind v3.
+
+<Steps>
+  <Step title="Install the package">
+    Install `@toolwind/anchors` as a dev dependency using your preferred package manager.
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install -D @toolwind/anchors
+    ```
+
+    ```bash yarn
+    yarn add -D @toolwind/anchors
+    ```
+
+    ```bash pnpm
+    pnpm add -D @toolwind/anchors
+    ```
+
+    </CodeGroup>
+
+    <Note>
+      The package runs a `postinstall` script that applies a patch via `patch-package`. This only runs when your project is inside a git repository. Outside of a git repo (for example, in a CI environment with no `.git` directory) the step is skipped automatically and a message is logged instead.
+    </Note>
+  </Step>
+
+  <Step title="Register the plugin with Tailwind">
+    How you register the plugin depends on which version of Tailwind CSS you are using.
+
+    <Tabs>
+      <Tab title="Tailwind CSS v4 (CSS config)">
+        In Tailwind v4, plugins are imported directly in your CSS file using `@import`. Add the following line to your main stylesheet:
+
+        ```css style.css
+        @import "@toolwind/anchors";
+        ```
+
+        This is typically your entry CSS file — the same file where you import `tailwindcss` itself.
+      </Tab>
+      <Tab title="Tailwind CSS v3 (JS config)">
+        In Tailwind v3, plugins are registered in `tailwind.config.js`. Import the plugin and add it to the `plugins` array:
+
+        ```js tailwind.config.js
+        import anchors from "@toolwind/anchors";
+
+        export default {
+          content: ["./src/**/*.{html,js,ts,jsx,tsx}"],
+          plugins: [anchors],
+        };
+        ```
+
+        If you are using CommonJS, use `require` instead:
+
+        ```js tailwind.config.js
+        const anchors = require("@toolwind/anchors");
+
+        module.exports = {
+          content: ["./src/**/*.{html,js,ts,jsx,tsx}"],
+          plugins: [anchors],
+        };
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Verify the setup">
+    Add a quick smoke test to confirm the plugin is generating classes. Add these classes to any element in your markup:
+
+    ```html
+    <div class="anchor/my-btn">Button</div>
+    <div class="anchored-bottom-center/my-btn">Tooltip</div>
+    ```
+
+    Inspect the element in your browser's DevTools. You should see `anchor-name` set on the first element and `position-anchor` plus `position-area` set on the second.
+  </Step>
+</Steps>
+
+## Peer dependencies
+
+`@toolwind/anchors` requires Tailwind CSS as a peer dependency:
+
+```
+tailwindcss >= 3.0.0 || >= 4.0.0
+```
+
+No other runtime dependencies are required.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Build a tooltip using `anchor` and `anchored` utilities.
+  </Card>
+  <Card title="Utility index" icon="list" href="/reference/utility-index">
+    See every utility class the plugin provides.
+  </Card>
+</CardGroup>
